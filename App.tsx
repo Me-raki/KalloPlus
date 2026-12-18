@@ -27,6 +27,7 @@ type Movie = (typeof movies)[number];
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabName>('Home');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
   const filteredMovies = movies.filter((movie) =>
@@ -101,41 +102,79 @@ export default function App() {
   );
 
   // Browse screen
-  const renderBrowse = () => (
-    <>
-      <Text style={styles.pageTitle}>Explore Movies</Text>
-      <Text style={styles.pageSubtitle}>
-        Discover Indian movies dubbed in Hausa.
+ 
+const categories = ['All', 'Action', 'Romance', 'Thriller', 'Drama', 'Comedy'];
+
+const renderBrowse = () => (
+  <>
+    <Text style={styles.pageTitle}>Explore Movies</Text>
+    <Text style={styles.pageSubtitle}>
+      Discover Indian movies dubbed in Hausa.
+    </Text>
+
+    <TextInput
+      style={styles.searchInput}
+      placeholder="Search movies..."
+      placeholderTextColor="#849087"
+      value={searchQuery}
+      onChangeText={setSearchQuery}
+    />
+
+    <View style={styles.notice}>
+      <Text style={styles.noticeText}>
+        Browse movie posters and details freely. An active subscription is
+        required to stream full movies.
       </Text>
+    </View>
 
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Search movies..."
-        placeholderTextColor="#849087"
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-      />
+    <SectionTitle title="Categories" />
 
-      <View style={styles.notice}>
-        <Text style={styles.noticeText}>
-          Browse movie posters and details freely. An active subscription is
-          required to stream full movies.
-        </Text>
-      </View>
-
-      <SectionTitle title="Movie Catalogue" />
-
-      <View style={styles.movieGrid}>
-        {filteredMovies.length > 0 ? (
-          filteredMovies.map(renderMovie)
-        ) : (
-          <Text style={styles.noResults}>
-            No movies found. Try another title.
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.categoryScroll}
+    >
+      {categories.map((category) => (
+        <TouchableOpacity
+          key={category}
+          style={[
+            styles.categoryButton,
+            selectedCategory === category && styles.activeCategoryButton,
+          ]}
+          onPress={() => setSelectedCategory(category)}
+        >
+          <Text
+            style={[
+              styles.categoryText,
+              selectedCategory === category && styles.activeCategoryText,
+            ]}
+          >
+            {category}
           </Text>
-        )}
-      </View>
-    </>
-  );
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+
+    <SectionTitle title="Movie Catalogue" />
+
+    <View style={styles.movieGrid}>
+      {filteredMovies.length > 0 ? (
+        filteredMovies
+          .filter(
+            (movie) =>
+              selectedCategory === 'All' ||
+              movie.category === selectedCategory
+          )
+          .map(renderMovie)
+      ) : (
+        <Text style={styles.noResults}>
+          No movies found. Try another title.
+        </Text>
+      )}
+    </View>
+  </>
+);
+
 
   // Movie details screen
   const renderMovieDetails = () => {
@@ -655,6 +694,35 @@ const styles = StyleSheet.create({
     fontSize: 17,
     marginTop: 12,
   },
+  categoryScroll: {
+  marginBottom: 20,
+},
+
+categoryButton: {
+  paddingVertical: 10,
+  paddingHorizontal: 18,
+  backgroundColor: '#1B241E',
+  borderRadius: 20,
+  marginRight: 10,
+  borderWidth: 1,
+  borderColor: '#344238',
+},
+
+activeCategoryButton: {
+  backgroundColor: '#D5A64A',
+  borderColor: '#D5A64A',
+},
+
+categoryText: {
+  color: '#C5CEC7',
+  fontSize: 13,
+  fontWeight: '600',
+},
+
+activeCategoryText: {
+  color: '#101713',
+  fontWeight: 'bold',
+},
   profileStatus: {
     color: '#AEBBB1',
     fontSize: 12,
